@@ -30,6 +30,7 @@ import tarfile
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -111,8 +112,9 @@ def _get(url):
     @return A response object usable as a context manager.
     """
     req = urllib.request.Request(url, headers={"User-Agent": "tinyharness"})
-    if os.environ.get("GITHUB_TOKEN") and "api.github.com" in url:
-        req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
+    if os.environ.get("GITHUB_TOKEN") and urllib.parse.urlsplit(url).hostname == "api.github.com":
+        # unredirected, so a redirect to another host never receives the token
+        req.add_unredirected_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
     return urllib.request.urlopen(req, timeout=60)
 
 
