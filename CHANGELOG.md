@@ -5,6 +5,10 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 
 ## Unreleased
 
+### Fixed
+
+- Installing the engine on an Intel Mac works again. llama.cpp stopped publishing that build, so it stays on the last release that has it (b13171).
+
 ## 0.1.0 - 2026-10-30
 
 First release.

@@ -35,6 +35,8 @@ import urllib.request
 import zipfile
 
 RELEASES = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10"
+# llama.cpp stopped publishing Intel macOS builds after this tag, so that target stays on it.
+LAST_MACOS_X64 = "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b13171"
 EXE = "llama-server.exe" if os.name == "nt" else "llama-server"
 
 
@@ -222,9 +224,11 @@ def install(variant="cpu", log=print):
     @throws RuntimeError On checksum mismatch, a missing asset, a GitHub rate limit, or an archive with no server in it.
     """
     pattern = asset_pattern(*platform_key(), variant=variant)
+    os_, arch = platform_key()
     try:
-        with _get(RELEASES) as r:
-            tag, asset = pick_asset(json.load(r), pattern)
+        with _get(LAST_MACOS_X64 if (os_, arch) == ("macos", "x64") else RELEASES) as r:
+            found = json.load(r)
+        tag, asset = pick_asset(found if isinstance(found, list) else [found], pattern)
     except urllib.error.HTTPError as e:
         if e.code in (403, 429):  # GitHub's anonymous API limit is 60 requests an hour per address
             raise RuntimeError(
