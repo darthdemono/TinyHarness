@@ -120,7 +120,7 @@ def release(tmp_path, monkeypatch):
         releases = json.dumps([{"tag_name": "b9", "assets": [asset]}]).encode()
 
         def fake_get(url):
-            if url == llamacpp.RELEASES:
+            if url in (llamacpp.RELEASES, llamacpp.LAST_MACOS_X64):
                 return Resp(releases)
             state["downloads"] += 1
             return Resp(data)
